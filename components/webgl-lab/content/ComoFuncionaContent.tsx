@@ -3,7 +3,6 @@ import { Text } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useTimeline, sectionFocus } from "../timeline";
-import { TYPE, COLOR, FONT_DISPLAY } from "../typography";
 
 const STEPS = [
   {
@@ -74,10 +73,10 @@ function StepCard({
       <Text
         position={[0, 0.28, 0]}
         fontSize={0.22}
-        color={COLOR.eyebrow}
+        color="#c98a4b"
         anchorX="center"
         anchorY="middle"
-        font={FONT_DISPLAY}
+        font="/fonts/big-shoulders-800.woff"
       >
         {n}
       </Text>
@@ -86,7 +85,7 @@ function StepCard({
         fontSize={0.1}
         maxWidth={1.5}
         textAlign="center"
-        color={COLOR.display}
+        color="#f2ede2"
         anchorX="center"
         anchorY="middle"
       >
@@ -94,11 +93,11 @@ function StepCard({
       </Text>
       <Text
         position={[0, -0.2, 0]}
-        fontSize={TYPE.caption.fontSize}
-        lineHeight={TYPE.caption.lineHeight}
+        fontSize={0.06}
+        lineHeight={1.3}
         maxWidth={1.4}
         textAlign="center"
-        color={COLOR.bodyMuted}
+        color="#8b8579"
         anchorX="center"
         anchorY="middle"
       >
@@ -113,9 +112,9 @@ export default function ComoFuncionaContent({ sectionIndex }: { sectionIndex: nu
     <>
       <Text
         position={[0, 1.5, 0]}
-        fontSize={TYPE.eyebrow.fontSize}
-        letterSpacing={TYPE.eyebrow.letterSpacing}
-        color={COLOR.eyebrow}
+        fontSize={0.09}
+        letterSpacing={0.25}
+        color="#c98a4b"
         anchorX="center"
         anchorY="middle"
       >
@@ -126,10 +125,10 @@ export default function ComoFuncionaContent({ sectionIndex }: { sectionIndex: nu
         fontSize={0.32}
         maxWidth={5}
         textAlign="center"
-        color={COLOR.display}
+        color="#f2ede2"
         anchorX="center"
         anchorY="middle"
-        font={FONT_DISPLAY}
+        font="/fonts/big-shoulders-800.woff"
       >
         DO DIAGNÓSTICO AO PÓDIO
       </Text>

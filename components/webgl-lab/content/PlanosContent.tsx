@@ -3,7 +3,6 @@ import { Text } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useTimeline, sectionFocus } from "../timeline";
-import { TYPE, COLOR, FONT_DISPLAY } from "../typography";
 
 const PLANS = [
   {
@@ -53,7 +52,7 @@ function PlanCard({
         fontSize={0.1}
         maxWidth={1.7}
         textAlign="center"
-        color={COLOR.display}
+        color="#f2ede2"
         anchorX="center"
         anchorY="middle"
       >
@@ -61,11 +60,11 @@ function PlanCard({
       </Text>
       <Text
         position={[0, -0.25, 0]}
-        fontSize={TYPE.caption.fontSize - 0.005}
-        lineHeight={TYPE.caption.lineHeight}
+        fontSize={0.055}
+        lineHeight={1.3}
         maxWidth={1.6}
         textAlign="center"
-        color={COLOR.bodyMuted}
+        color="#8b8579"
         anchorX="center"
         anchorY="middle"
       >
@@ -74,10 +73,10 @@ function PlanCard({
       <Text
         position={[0, -0.55, 0]}
         fontSize={0.09}
-        color={COLOR.eyebrow}
+        color="#c98a4b"
         anchorX="center"
         anchorY="middle"
-        font={FONT_DISPLAY}
+        font="/fonts/big-shoulders-800.woff"
       >
         {price}
       </Text>
@@ -90,9 +89,9 @@ export default function PlanosContent({ sectionIndex }: { sectionIndex: number }
     <>
       <Text
         position={[0, 1.3, 0]}
-        fontSize={TYPE.eyebrow.fontSize}
-        letterSpacing={TYPE.eyebrow.letterSpacing}
-        color={COLOR.eyebrow}
+        fontSize={0.09}
+        letterSpacing={0.25}
+        color="#c98a4b"
         anchorX="center"
         anchorY="middle"
       >
@@ -103,10 +102,10 @@ export default function PlanosContent({ sectionIndex }: { sectionIndex: number }
         fontSize={0.32}
         maxWidth={5}
         textAlign="center"
-        color={COLOR.display}
+        color="#f2ede2"
         anchorX="center"
         anchorY="middle"
-        font={FONT_DISPLAY}
+        font="/fonts/big-shoulders-800.woff"
       >
         VAGAS LIMITADAS POR CICLO
       </Text>

@@ -1,5 +1,5 @@
-import LabExperience from "@/components/webgl-lab/LabExperience";
+import CinematicHero from "@/components/webgl-lab/CinematicHero";
 
 export default function WebglLab() {
-  return <LabExperience />;
+  return <CinematicHero />;
 }

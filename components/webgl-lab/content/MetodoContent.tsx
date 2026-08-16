@@ -1,14 +1,13 @@
 import { Text } from "@react-three/drei";
-import { TYPE, COLOR, FONT_DISPLAY } from "../typography";
 
 export default function MetodoContent(_props: { sectionIndex: number }) {
   return (
     <>
       <Text
         position={[0, 1.1, 0]}
-        fontSize={TYPE.eyebrow.fontSize}
-        letterSpacing={TYPE.eyebrow.letterSpacing}
-        color={COLOR.eyebrow}
+        fontSize={0.09}
+        letterSpacing={0.25}
+        color="#c98a4b"
         anchorX="center"
         anchorY="middle"
       >
@@ -16,24 +15,24 @@ export default function MetodoContent(_props: { sectionIndex: number }) {
       </Text>
       <Text
         position={[0, 0.4, 0]}
-        fontSize={TYPE.heading.fontSize}
-        lineHeight={TYPE.heading.lineHeight}
+        fontSize={0.4}
+        lineHeight={1.05}
         maxWidth={5.4}
         textAlign="center"
-        color={COLOR.display}
+        color="#f2ede2"
         anchorX="center"
         anchorY="middle"
-        font={FONT_DISPLAY}
+        font="/fonts/big-shoulders-800.woff"
       >
         RAIZ É SOBRE{"\n"}FUNDAMENTO, NÃO ATALHO.
       </Text>
       <Text
         position={[0, -0.65, 0]}
-        fontSize={TYPE.body.fontSize - 0.005}
-        lineHeight={TYPE.body.lineHeight}
+        fontSize={0.08}
+        lineHeight={1.4}
         maxWidth={4.2}
         textAlign="center"
-        color={COLOR.body}
+        color="#bdb6a8"
         anchorX="center"
         anchorY="middle"
       >

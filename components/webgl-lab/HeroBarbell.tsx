@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import {
   usePlateGeometry,
@@ -9,21 +9,24 @@ import {
   usePlatePhotoTexture,
   useBarTexture,
 } from "../three/plate";
-import { useTimeline } from "./timeline";
-import { SECTION_COUNT } from "./sections";
+import { useTimeline, sectionRangeProgress } from "./timeline";
 
-// O objeto hero da pagina inteira, nao so de uma secao: e o fio condutor
-// literal do conceito "scroll = carregar peso" — uma anilha carrega por
-// secao alcancada (nao reseta, nao e local a "Como Funciona"), do topo da
-// Hero ate o CTA final. Vive na cena o tempo todo, seguindo a altura da
-// camera como as camadas de particulas, mas num plano fixo atras do texto.
-const PLATE_COUNT = SECTION_COUNT - 1;
+// Mesma peça do widget de canto (ScrollBarbell), mas vivendo dentro da
+// cena WebGL persistente como o objeto hero central de "Como Funciona" —
+// carrega uma anilha por step do método, em vez de ficar presa a um
+// canto pequeno da tela. Progresso vem da timeline de scroll (não mais
+// de offsetTop de seções DOM), então plateCount aqui é fixo em 4 (os
+// quatro passos do método), não dinâmico por seções.
+const PLATE_COUNT = 4;
 const PLATE_RADIUS = 0.38;
 const PLATE_DEPTH = 0.16;
 const HANDLE_HALF_LENGTH = 0.55;
 const SLEEVE_RADIUS = 0.085;
-const RIG_SCALE = 1.6;
-const RIG_Z = -2.3;
+// Janela (em unidades de segmento) em que os quatro passos carregam —
+// mais larga que 1 pra dar folga de scroll confortável antes/depois do
+// keyframe de câmera da seção, sem que a barra pareça carregar "de
+// repente" bem no meio da transição de entrada.
+const LOAD_WINDOW = 1.6;
 
 function BarbellShaft({ plateCount }: { plateCount: number }) {
   const chromeMap = useBarTexture("/textures/bar-chrome.png", 4, 1);
@@ -127,37 +130,31 @@ function Plate({
   );
 }
 
-export default function HeroBarbell() {
-  const anchorRef = useRef<THREE.Group>(null);
-  const rigRef = useRef<THREE.Group>(null);
+export default function HeroBarbell({
+  sectionIndex,
+  worldY,
+}: {
+  sectionIndex: number;
+  worldY: number;
+}) {
+  const groupRef = useRef<THREE.Group>(null);
   const timelineRef = useTimeline();
-  const { camera } = useThree();
   const geometry = usePlateGeometry(PLATE_RADIUS, PLATE_RADIUS * 0.36, PLATE_DEPTH);
   const faceTexture = usePlatePhotoTexture("/textures/plate-5kg.png");
   const materials = usePlateMaterials(faceTexture);
   const [loadedSlots, setLoadedSlots] = useState(0);
 
   useFrame((_, delta) => {
-    // Segue a altura da camera (como as camadas de particulas) — fica
-    // sempre por perto em qualquer secao, sem precisar de posicao fixa
-    // que so faria sentido pra uma secao especifica.
-    if (anchorRef.current) {
-      anchorRef.current.position.y = camera.position.y;
-    }
-    if (!rigRef.current) return;
-
-    const segment = timelineRef.current.segment;
-    const progress = THREE.MathUtils.clamp(segment / (SECTION_COUNT - 1), 0, 1);
-    // Uma anilha carrega por secao alcancada — nao ha janela local nem
-    // reset, e o progresso da timeline inteira que decide, direto.
-    const slots = Math.min(PLATE_COUNT, Math.floor(segment + 0.0001));
+    if (!groupRef.current) return;
+    const progress = sectionRangeProgress(timelineRef.current.segment, sectionIndex, LOAD_WINDOW);
+    const slots = Math.min(PLATE_COUNT, Math.floor(progress * PLATE_COUNT + 0.0001));
     if (slots !== loadedSlots) setLoadedSlots(slots);
 
-    const targetRotation = 0.3 + progress * 1.2;
-    rigRef.current.rotation.y = THREE.MathUtils.damp(
-      rigRef.current.rotation.y,
+    const targetRotation = 0.3 + progress * 0.7;
+    groupRef.current.rotation.y = THREE.MathUtils.damp(
+      groupRef.current.rotation.y,
       targetRotation,
-      2.5,
+      3,
       delta,
     );
   });
@@ -167,8 +164,8 @@ export default function HeroBarbell() {
   const collarX = HANDLE_HALF_LENGTH + loadedSlots * PLATE_DEPTH + 0.03;
 
   return (
-    <group ref={anchorRef} position={[0, 0, RIG_Z]} scale={RIG_SCALE}>
-      <group ref={rigRef} rotation={[0.08, 0.3, 0]}>
+    <group position={[0, worldY, -1.9]} scale={2.15}>
+      <group ref={groupRef} rotation={[0.08, 0.3, 0]}>
         <BarbellShaft plateCount={PLATE_COUNT} />
         {Array.from({ length: PLATE_COUNT }, (_, i) => {
           const dist = HANDLE_HALF_LENGTH + PLATE_DEPTH / 2 + i * PLATE_DEPTH;

@@ -3,15 +3,13 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { ReactNode, RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ScrollControls, useScroll, Environment } from "@react-three/drei";
+import { ScrollControls, useScroll } from "@react-three/drei";
 import {
   EffectComposer,
   Vignette,
   Noise,
   Bloom,
   ChromaticAberration,
-  BrightnessContrast,
-  HueSaturation,
   wrapEffect,
 } from "@react-three/postprocessing";
 import { BlendFunction, Effect, type ChromaticAberrationEffect } from "postprocessing";
@@ -306,6 +304,7 @@ function SectionReveal({ index, children }: { index: number; children: ReactNode
 function LabScene() {
   const timelineRef = useRef<TimelineState>({ global: 0, segment: 0, velocity: 0 });
   const focusPoint = useMemo(() => new THREE.Vector3(), []);
+  const comoFuncionaY = SECTIONS[2].camera.lookAt.y;
 
   return (
     <TimelineContext.Provider value={timelineRef}>
@@ -319,13 +318,7 @@ function LabScene() {
       <PlateParticles count={140} />
       <PlateParticles count={22} depthMultiplier={1.3} zOffset={1.6} scaleMultiplier={0.55} />
 
-      <HeroBarbell />
-
-      {/* Reflexo de ambiente real no cromo das anilhas/barra — sem isso,
-          metalness alto em MeshStandardMaterial so aparece cinza-chapado,
-          porque nao ha nada pra refletir. background=false: contribui so
-          pra luz/reflexo, nao substitui o fundo carbon custom da cena. */}
-      <Environment preset="studio" background={false} environmentIntensity={0.55} />
+      <HeroBarbell sectionIndex={2} worldY={comoFuncionaY} />
 
       {SECTIONS.map((section, i) => {
         const Content = SECTION_CONTENT[i];
@@ -346,10 +339,6 @@ function LabScene() {
           mipmapBlur
           radius={0.65}
         />
-        {/* Grading cinematografico sutil — leve perda de saturacao +
-            contraste, pra nao ficar com cara de render CG cru. */}
-        <BrightnessContrast brightness={-0.02} contrast={0.08} />
-        <HueSaturation hue={0} saturation={-0.06} />
         <Vignette eskil={false} offset={0.25} darkness={0.9} />
         <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.12} />
       </EffectComposer>
@@ -362,11 +351,7 @@ export default function CinematicHero() {
     <div className="relative h-screen w-full bg-carbon">
       <Canvas
         dpr={[1, 2]}
-        gl={{
-          antialias: true,
-          toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.15,
-        }}
+        gl={{ antialias: true }}
         camera={{ position: [0, 0, 7], fov: 30 }}
       >
         <color attach="background" args={["#151310"]} />
